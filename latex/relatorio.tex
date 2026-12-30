@@ -1,0 +1,468 @@
+\documentclass[
+    12pt,
+    openright,
+    oneside,
+    a4paper,
+    english,
+    brazil
+]{abntex2}
+
+% --- Pacotes Fundamentais ---
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{microtype}
+
+% --- Pacotes Adicionais (Tabelas, Subfiguras, Matemática e Código) ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb}
+\usepackage{float}
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+% --- Diretório de figuras ---
+\graphicspath{{figuras/}}
+
+% --- Citações padrão ABNT ---
+\usepackage[alf]{abntex2cite}
+
+% --- Informações do Documento (Metadados abntex2) ---
+\titulo{RELATÓRIO DE ACOMPANHAMENTO DE PESQUISA}
+\autor{Douglas Bellomo Cavalcante}
+\local{São Paulo}
+\data{12/2026}
+\orientador{Prof. Dr. Leopoldo Rideki Yoshioka}
+\coorientador{Prof. Dr. Claudio Luiz Marte}
+\instituicao{%
+  Universidade de São Paulo -- USP
+  \par
+  Escola Politécnica -- EPUSP
+  \par
+  Programa de Pós-Graduação em Engenharia Elétrica -- PPGEE}
+\tipotrabalho{Relatório de Pesquisa}
+\preambulo{Relatório de acompanhamento apresentado ao Programa de Pós-Graduação em Engenharia Elétrica da Escola Politécnica da Universidade de São Paulo.}
+
+% --- Configurações de Aparência do PDF (hyperref) ---
+\makeatletter
+\hypersetup{
+    pdftitle={\@title},
+    pdfauthor={\@author},
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=black
+}
+\makeatother
+
+% --- Glossário, Siglas e Símbolos (carregar após hyperref) ---
+\usepackage[nomain,acronym,symbols,nogroupskip,nonumberlist]{glossaries}
+\renewcommand*{\glspostdescription}{}
+\makeglossaries
+\input{glossario}
+\setlength{\glsdescwidth}{0.76\textwidth}
+
+% --- Espaçamentos ABNT ---
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+% --- Padding das células das tabelas ---
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{8pt}
+
+% =========================================================================
+% INÍCIO DO DOCUMENTO
+% =========================================================================
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% -------------------------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% -------------------------------------------------------------------------
+\pretextual
+
+% Capa padrão abntex2
+\imprimircapa
+
+% Folha de rosto / Ficha de identificação enxuta para o orientador
+\begin{center}
+    \ABNTEXchapterfont\large\textbf{FICHA DE IDENTIFICAÇÃO E SITUAÇÃO ACADÊMICA}
+\end{center}
+
+\vspace{0.5cm}
+\noindent\rule{\textwidth}{0.8pt}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{4.3cm} X@{}}
+    \textbf{Discente:} & \imprimirautor \ (Nº USP: 13079274) \\
+    \textbf{Orientador(a):} & \imprimirorientador \\
+    \textbf{Coorientador(a):} & \imprimircoorientador \ (conforme Plano de Pesquisa) \\
+    & \textcolor{red}{No começo havíamos conversado do Prof. Claudio ser o coorientador, e cheguei a falar com ele. Temos que oficializar?} \\
+    \textbf{Nível / Área:} & Doutorado -- PPGEE -- Sistemas Eletrônicos (PSI) \\
+    \textbf{Título Provisório:} & Desenvolvimento de um Framework Integrado de Verificação e Validação para Veículos Autônomos \\
+    \textbf{Mês de Referência:} & 12/2026 \\
+    \textbf{Situação no Janus:} & Créditos concluídos: 64/40 \\
+    \textbf{Qualificação:} & Prevista para 05/2027 -- Limite 24/09/2027 \\
+\end{tabularx}
+
+\noindent\rule{\textwidth}{0.8pt}
+\cleardoublepage
+
+% Sumário automático
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% -------------------------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% -------------------------------------------------------------------------
+\textual
+
+% =========================================================================
+% 1. RESUMO DO ESCOPO E OBJETIVOS
+% =========================================================================
+\chapter{Resumo do escopo e objetivos}
+
+O desenvolvimento de \glspl{vac} avança de maneira acelerada, com sistemas de Nível~\glsentryshort{sae}~3 (segundo a classificação da \gls{sae}) já em comercialização e veículos de Nível~\glsentryshort{sae}~4 operando em áreas delimitadas de algumas cidades. Entretanto, persistem desafios significativos nas etapas de \gls{vv} desses sistemas, uma vez que a tecnologia ainda se encontra em evolução e não há padronizações plenamente estabelecidas que garantam sua segurança e confiabilidade. Conforme demonstrado por \citeonline{Kalra2016}, abordagens baseadas apenas em quilometragem percorrida são técnica e economicamente inviáveis, pois exigiriam centenas de milhões ou até bilhões de quilômetros para demonstrar confiabilidade diante de eventos raros da chamada cauda longa (\textit{long-tail}). A complexidade é agravada pelo uso intensivo de algoritmos de aprendizado profundo (\textit{deep learning}), de natureza não determinística, bem como pela necessidade de contemplar questões de cibersegurança e especificidades regionais das vias em que os veículos irão operar, em consonância com normas como a ISO~26262 \cite{ISO26262}, a ISO~21448 (\gls{sotif}) \cite{ISO21448}, a ISO/SAE~21434 \cite{ISOSAE21434} e a ISO~34502 \cite{ISO34502}.
+
+Considerando o exposto, o plano de pesquisa de doutorado propõe o desenvolvimento de um \textit{framework} integrado de \gls{vv} para veículos autônomos. No contexto desta pesquisa, entende-se por \textit{framework} um conjunto de métodos, técnicas e ferramentas destinado a verificar e validar a segurança de veículos autônomos sob a óptica de \textit{hardware} e \textit{software}, nos eixos de confiabilidade e segurança funcional, cibernética e viária, de modo modular e resiliente à evolução tecnológica. Até dezembro de 2026, o trabalho avançou na consolidação do estado da arte por meio de uma \gls{rsl} e da análise comparativa de 12 \textit{frameworks} de referência, na concepção arquitetural do \textit{framework} proposto (\gls{mavf}) e no desenvolvimento de métodos empíricos para geração e avaliação da transferência internacional de cenários críticos a partir de bases reais de acidentes de trânsito.
+
+\begin{itemize}
+    \item \textbf{Objetivo geral:} desenvolver um \textit{framework} integrado de \gls{vv} para veículos autônomos, incorporando técnicas avançadas e metodologias emergentes, para garantir a segurança, confiabilidade e robustez desses sistemas em cenários reais e complexos.
+    \item \textbf{Objetivos específicos} (conforme o Plano de Pesquisa de 2025 e a situação em dezembro de 2026):
+    \begin{enumerate}
+        \item[i)] realizar uma revisão da literatura sobre métodos de \gls{vv} de veículos autônomos, identificando lacunas e melhores práticas (concluído, mas demandará atualizações para a qualificação e para a defesa);
+        \item[ii)] propor um \textit{framework} que integre técnicas conhecidas e avançadas de \gls{vv} e metodologias emergentes, adaptando-as às especificidades dos sistemas autônomos (em andamento);
+        \item[iii)] implementar e testar o \textit{framework} em um ambiente de simulação, avaliando sua eficácia na detecção de falhas e na garantia de segurança (em andamento);
+        \item[iv)] validar o \textit{framework} em testes reais com veículos autônomos, comparando os resultados com os obtidos em simulação (planejado);
+        \item[v)] disponibilizar um conjunto de ferramentas de \textit{software} que permitam a utilização facilitada do \textit{framework} (em andamento); e
+        \item[vi)] desenvolver diretrizes e recomendações para a padronização de métodos de \gls{vv} de veículos autônomos, com base nos resultados obtidos (planejado para a etapa final da pesquisa).
+    \end{enumerate}
+\end{itemize}
+
+A Tabela~\ref{tab:status_etapas} apresenta a síntese do andamento das etapas metodológicas previstas no cronograma original de 12 trimestres do Plano de Pesquisa, acrescida da etapa de escrita do Relatório de Qualificação.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Acompanhamento das etapas metodológicas do Plano de Pesquisa em dezembro de 2026.}
+    \label{tab:status_etapas}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}p{1.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Etapa} & \textbf{Descrição} & \textbf{Situação} & \textbf{Evidência ou observação} \\
+        \midrule
+        4.1 & Revisão da literatura & Concluído & \glsentryshort{rsl} no Parsif.al (950 artigos filtrados; 74 de \glsentryshort{vv} no Zotero) \\
+        4.2 & Avaliação de normas e padrões & Em andamento & ISO~26262, 21448, 21434, 34502 e 34503 incorporadas; demais normas \glsentryshort{sae} e BSI pendentes \\
+        4.3 & Proposição do \textit{framework} & Em andamento & Arquitetura \glsentryshort{mavf} em seis camadas e \glsentryshort{sgs} (artigo conceitual em pausa) \\
+        4.4 & Aderência a normas e regulamentações & Em andamento & Mapeamento conceitual de 12 \textit{frameworks} e da ISO~21448; matriz formal prevista \\
+        4.5 & Cenários de teste e métricas & Concluído (em refinamento) & Taxonomias para a \glsentryshort{prf} e para o conjunto multinacional (C5); métricas \glsentryshort{feaf}/\glsentryshort{effc}, \glsentryshort{icl}/\glsentryshort{lti} e \glsentryshort{cci} \\
+        4.6 & Testes em sistema simulado & Em andamento & 1.128 cenários executados em \textit{esmini} (malha aberta) e piloto em \glsentryshort{ros}~2/Gazebo \\
+        -- & Escrita de Relatório de Qualificação & Em andamento & Entrega prevista para maio de 2027 \\
+        4.7 & Testes em ambiente real & Planejado & Depende da disponibilização do veículo de Nível \glsentryshort{sae}~4 (\glsentryshort{lits}/\glsentryshort{ipt} -- \glsentryshort{finep}) \\
+        4.8 & Análise de resultados e refinamento & Em andamento & Reanálise multinacional v3.2 concluída em 29/12/2026 \\
+        4.9 & Diretrizes e padronizações & Planejado & Etapa posterior à validação integrada \\
+        4.10 & Divulgação dos resultados & Em andamento & Artigo da \glsentryshort{anpet}~2026 apresentado; artigo para periódico IEEE em revisão \\
+        4.11 & Escrita da tese & Planejado & Qualificação prevista para maio de 2027 \\
+        \bottomrule
+    \end{tabularx}
+    \legend{Fonte: Elaborado pelo autor com base no Plano de Pesquisa (2025) e nas atividades registradas.}
+\end{table}
+
+% =========================================================================
+% 2. ATIVIDADES DESENVOLVIDAS NO PERÍODO
+% =========================================================================
+\chapter{Atividades desenvolvidas}
+
+\section{Revisão bibliográfica e estado da arte}
+
+\subsection{Protocolo e condução da revisão sistemática da literatura}
+
+Em continuidade à revisão exploratória inicial apresentada no Plano de Pesquisa, na qual foram analisados 38 artigos de revisão distribuídos em seis categorias temáticas (\gls{vv}, segurança veicular, segurança viária, segurança cibernética, regulamentação e impactos na sociedade), foi conduzida uma \gls{rsl} formal. O processo seguiu as diretrizes propostas por \citeonline{Wohlin2024}, sendo o protocolo e os registros de execução gerenciados na ferramenta Parsif.al.
+
+A definição do protocolo baseou-se na estratégia \gls{picoc}, considerando como população os processos de \gls{vv}, como intervenção os \glspl{vac}, sem aplicação de comparação entre intervenções, como resultado métodos, processos, \textit{frameworks} e regulamentações, e como contexto os setores acadêmico, industrial e governamental. A partir dessa estrutura, foram elaboradas seis questões de pesquisa, direcionadas a identificar o estado da arte em \gls{vv} para \glspl{vac}, os \textit{frameworks} disponíveis e mais utilizados, a situação regulatória nos principais países e no Brasil, o emprego de \gls{ia} no aprimoramento dos processos de \gls{vv}, os principais grupos de pesquisa atuantes e as tendências tecnológicas e regulatórias futuras.
+
+Para verificação da abrangência das buscas, estabeleceu-se um grupo de controle composto por nove artigos de revisão coletados em abril de 2025, incluindo os trabalhos de \citeonline{Koopman2016}, \citeonline{Koopman2017}, \citeonline{Riedmaier2020}, \citeonline{Sohrabi2021}, \citeonline{Ma2022}, \citeonline{Westhofen2023}, \citeonline{Zhao2024} e \citeonline{Alemayehu2025}. Após um primeiro teste exploratório na base Scopus (que retornou 10.138 artigos em busca por título, resumo e palavras-chave, e 388 artigos na busca restrita ao título) e um segundo teste em cinco bases realizado em 29 de agosto de 2025 (3.641 registros não duplicados, sendo 347 na ACM, 326 na EI Compendex, 1.276 na IEEE Xplore, 390 na Scopus e 1.750 na Web of Science), as \textit{strings} de busca foram refinadas em 3 de setembro de 2025. Restringindo-se as buscas nas bases IEEE Xplore (59 artigos) e Web of Science (86 artigos) ao campo de título, obteve-se um total de 950 artigos não duplicados.
+
+No primeiro filtro, baseado na leitura dos títulos e focado em \gls{vv} para \glspl{adas} e \glspl{vac}, foram excluídos 639 trabalhos, restando 311 artigos. Esses artigos foram classificados de acordo com os critérios de inclusão adotados no protocolo, conforme apresentado na Tabela~\ref{tab:rsl_classes}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Distribuição dos 311 artigos selecionados na \glsentryshort{rsl} por critério de inclusão.}
+    \label{tab:rsl_classes}
+    \begin{tabular}{@{}l r r@{}}
+        \toprule
+        \textbf{Critério de inclusão} & \textbf{Total} & \textbf{Percentual (\%)} \\
+        \midrule
+        Simulação e ambientes virtuais & 72 & 23,15 \\
+        Geração de cenários de teste & 71 & 22,83 \\
+        Metodologias e \textit{frameworks} de \glsentryshort{vv} & 61 & 19,61 \\
+        Análise de segurança e risco & 50 & 16,08 \\
+        Teste de modelos de \glsentryshort{ia} & 34 & 10,93 \\
+        Regulamentação, padrões e questões legais & 23 & 7,40 \\
+        \midrule
+        \textbf{Total} & \textbf{311} & \textbf{100,00} \\
+        \bottomrule
+    \end{tabular}
+    \legend{Fonte: Elaborado pelo autor a partir do protocolo da \glsentryshort{rsl}.}
+\end{table}
+
+Na categoria de metodologias e \textit{frameworks} de \gls{vv} (61 artigos), realizou-se consulta complementar na base Scopus por meio dos \glspl{doi}, localizando 57 documentos, dos quais 29 apresentavam ao menos uma citação por ano. Em seguida, utilizou-se a ferramenta \textit{Local Citation Network} para identificar conexões relevantes dentro da rede bibliográfica. Foram incorporados os oito artigos mais citados pela rede -- entre os quais \citeonline{Ulbrich2015}, \citeonline{Kalra2016}, \citeonline{Menzel2018} e \citeonline{Riedmaier2020} -- e os sete trabalhos recentes que mais citam a rede, incluindo \citeonline{Tang2023} e \citeonline{Song2024}, além do artigo de revisão de \citeonline{Alemayehu2025}. Ao final, 74 artigos foram armazenados no gerenciador Zotero para leitura priorizada segundo a centralidade na rede de citações.
+
+\subsection{Análise comparativa de \textit{frameworks} de \glsentryshort{vv} e lacunas identificadas}
+
+A consolidação do estado da arte envolveu ainda a análise comparativa de 12 \textit{frameworks}, iniciativas de pesquisa e normas de referência voltados à validação de veículos automatizados sob a perspectiva de caixa-preta. Foram examinados aspectos como estrutura em camadas, tipos de entrada, formatos de especificação de cenários, organização hierárquica dos ambientes de teste, mecanismos de retroalimentação e existência de processos de auditoria e monitoramento, confrontando-os com a proposta do \gls{mavf}. A síntese dessa comparação é apresentada na Tabela~\ref{tab:comparacao_frameworks}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Síntese comparativa entre \textit{frameworks} de \glsentryshort{vv} da literatura e o \glsentryshort{mavf}.}
+    \label{tab:comparacao_frameworks}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}p{2.3cm} p{1.6cm} X c c c@{}}
+        \toprule
+        \textbf{\textit{Framework} ou norma} & \textbf{Origem / ano} & \textbf{Foco e características principais} & \textbf{OpenX} & \textbf{Hier. \glsentryshort{xil}} & \textbf{Auditoria} \\
+        \midrule
+        GM-VV & OTAN, 2015 & Meta-\textit{framework} para \glsentryshort{vv} via \gls{ms} & Não & Não & Parcial \\
+        França (regul.) & França, 2017 & Casos de uso baseados em requisitos da \gls{unece} & Não & Não & Não \\
+        \glsentryshort{nhtsa} & EUA, 2018 & Ciclo fechado (simulação, pista e via) para \glsentryshort{ads}; caixa-branca e preta & Não & Não & Não \\
+        VSSF & Holanda, 2018 & ``Carteira de motorista'' digital (\gls{vdl}) baseada em áreas de aprendizado & Não & Não & Não \\
+        OmniCAV & Reino Unido, 2018 & Cenários oriundos do STATS19 em ambiente simulado de 32~km & Parcial & Não & Não \\
+        PEGASUS & Alemanha, 2019 & Três níveis de cenário (funcional, lógico e concreto) e seis camadas & Próprio & Não & Não \\
+        Enable-S3 & UE, 2019 & Abordagem multissetorial baseada em casos de uso e \glsentryshort{xil} & Parcial & Parcial & Não \\
+        TR~68 (Part~2) & Singapura, 2019 & Referência técnica estruturada em estratégias e evidências documentais & Não & Não & Documental \\
+        SAKURA & Japão, 2021 & Baseado no PEGASUS; metas sociais de cobertura e busca paramétrica & Não & Não & Não \\
+        ISO~34502 & ISO, 2022 & Cenários críticos ligados a \glsentryshort{sotif} e cibersegurança; monitoramento \gls{ismr} & Opcional & Não & Não \\
+        \gls{natm} (\gls{vmad}) & \glsentryshort{unece}, 2023 & Cinco pilares (simulação, pista, via, auditoria/\gls{sms} e \glsentryshort{ismr}) & Opcional & Não & \glsentryshort{sms} \\
+        VVM & Alemanha, 2024 & Estende o PEGASUS em três camadas e quatro processos; \glsentryshort{ia} como desafio & Parcial & Parcial & Desafio \\
+        \midrule
+        \textbf{\glsentryshort{mavf}} & \textbf{Proposto} & \textbf{Caixa-preta independente, ciclo fechado anonimizado, \glsentryshort{sgs} e agentes de \glsentryshort{ia}} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+        \bottomrule
+    \end{tabularx}
+    \legend{Fonte: Elaborado pelo autor com base na análise comparativa elaborada na pesquisa.}
+\end{table}
+
+Em síntese, a análise da literatura permitiu identificar quatro lacunas principais que orientam o desenvolvimento desta pesquisa. Primeiramente, os \textit{frameworks} avaliados em geral não detalham mecanismos contínuos de monitoramento e auditoria para as etapas de geração de cenários, seleção de casos de teste e elaboração dos relatórios finais. Em segundo lugar, embora alguns modelos prevejam retroalimentação, raramente são explicitados processos de anonimização que viabilizem o compartilhamento de lições aprendidas preservando a propriedade intelectual dos fabricantes. Observa-se, ainda, nos métodos de geração de cenários orientados a dados, certa dissociação entre frequência de ocorrência e severidade na cauda longa, somada à ausência de critérios padronizados de criticidade \cite{Zhang2023, Liu2025}. Por fim, constata-se escassez de evidências empíricas sobre a transferência de catálogos de cenários entre diferentes redes viárias, especialmente de países desenvolvidos para países emergentes.
+
+% -------------------------------------------------------------------------
+\section{Desenvolvimento técnico e metodologia}
+
+\subsection{Arquitetura conceitual do \textit{framework} integrado (\glsentryshort{mavf})}
+
+Para endereçar as lacunas observadas na literatura, foi concebida a arquitetura do \textit{framework} \gls{mavf}, orientada à validação independente do tipo caixa-preta, adequada para operação por órgãos certificadores e \glspl{ict}. Majoritariamente inspirado no projeto PEGASUS \cite{PEGASUS2019} e alinhado aos pilares do \gls{natm} da \gls{unece}, o \gls{mavf} trata o veículo como uma entidade conectada e agnóstica em relação à sua arquitetura interna. Dessa forma, requisitos normativos de segurança funcional \cite{ISO26262}, \gls{sotif} \cite{ISO21448} e segurança cibernética \cite{ISOSAE21434} são incorporados como entradas globais, adotando-se o padrão aberto \gls{asam} OpenX (OpenSCENARIO, OpenDRIVE e OpenODD) como base para assegurar interoperabilidade entre plataformas.
+
+A arquitetura proposta organiza-se em seis camadas operacionais, representadas na Figura~\ref{fig:mavf_cav}:
+\begin{enumerate}
+    \item \textit{Concepção}: consolida os requisitos gerais de segurança (oriundos de nove fontes globais, que incluem bases de acidentes, casos de uso definidos por especialistas e por \gls{ia}, normas e regulamentações, ISO~26262, ISO~21448, ISO/SAE~21434, análises \gls{hara}/\gls{tara} e relatórios de acidentes do sistema de gestão) e os requisitos específicos do \gls{vut}/\gls{sut}, abrangendo seu \gls{odd}, requisitos de \gls{oedr} e modos de operação degradada e \glspl{mrm};
+    \item \textit{Design}: verifica se as bibliotecas existentes contemplam os cenários funcionais e lógicos exigidos pelos requisitos da camada anterior e realiza a seleção dos cenários, critérios de aceitação e métricas quantitativas de avaliação, tais como \gls{ttc}, \gls{thw}, \gls{pet}, \gls{xte}, desaceleração longitudinal, \textit{jerk}, distância segura \gls{rss}, robustez em \gls{stl} e cobertura paramétrica;
+    \item \textit{Cenários}: executa os processos de geração de cenários funcionais e lógicos faltantes em formato OpenX, combinando métodos baseados em conhecimento e ontologias, abordagens orientadas a dados reais, técnicas de busca e falsificação e métodos híbridos apoiados por \gls{ia};
+    \item \textit{Execução}: gerencia a realização dos testes por meio de uma cadeia hierárquica \gls{xil} orientada ao custo e à fidelidade (Figura~\ref{fig:processo_xil}), de modo que apenas os casos aprovados nos estágios de menor custo avançam para os ambientes subsequentes: simulação em \gls{mil}/\gls{sil} (com \gls{sym-n} cenários), \gls{hil} (com \gls{sym-h} $< \gls{sym-n}$), \gls{vil} (com \gls{sym-v} $< \gls{sym-h}$), campo de provas ($\gls{sym-p-cp} < \gls{sym-v}$) e ambiente real ($\gls{sym-r} < \gls{sym-p-cp}$);
+    \item \textit{Atualização do framework}: estabelece um ciclo fechado que incorpora atualizações de normas, regulamentos e tecnologias, bem como resultados anonimizados extraídos dos relatórios finais de validação, promovendo o refinamento contínuo das bibliotecas de cenários funcionais e lógicos sem expor dados proprietários dos fabricantes; e
+    \item \textit{Monitoramento e auditoria}: atua de forma transversal sobre as demais camadas, combinando monitoramento híbrido de novas tecnologias de \gls{ads} com quatro processos automáticos apoiados por agentes de \gls{ia}, dedicados à varredura de fontes globais de requisitos, à verificação dos cenários gerados, ao auxílio na seleção de cenários e à auditoria do relatório final de validação.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Arquitetura operacional em seis camadas do \textit{framework} \glsentryshort{mavf}.}
+    \label{fig:mavf_cav}
+    \includegraphics[width=\textwidth]{mavf_cav.pdf}
+    \legend{Fonte: Elaborado pelo autor (manuscrito conceitual do \glsentryshort{mavf}).}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Processo hierárquico de execução de testes em ambientes \glsentryshort{xil} e físicos.}
+    \label{fig:processo_xil}
+    \includegraphics[height=0.68\textheight, keepaspectratio]{processo_teste_xil.pdf}
+    \legend{Fonte: Elaborado pelo autor (manuscrito conceitual do \glsentryshort{mavf}).}
+\end{figure}
+
+De modo complementar, os relatórios gerados pela camada de Execução alimentam um \gls{sgs}, inspirado nas práticas da aviação civil e ilustrado na Figura~\ref{fig:sgs_sms}. Estruturado sob uma cultura não punitiva e voltada ao aprendizado sistêmico, o \gls{sgs} integra dois pilares -- o \gls{sgr}, de natureza proativa, e a \gls{gs}, de caráter reativo e apoiada em registros de operação \textit{in-loco} (caixa-preta/\gls{edr}) -- sustentados por uma política de segurança (incluindo plano de resposta a emergências), pela promoção da segurança e por um processo de investigação de acidentes e incidentes em quatro fases: resposta imediata, investigação de campo com preservação de evidências, análise sistêmica de causa raiz e geração de recomendações e retroalimentação.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{\glsentryshort{sgs} integrado ao \glsentryshort{mavf}.}
+    \label{fig:sgs_sms}
+    \includegraphics[width=0.92\textwidth]{sgs_sms.pdf}
+    \legend{Fonte: Elaborado pelo autor (manuscrito conceitual do \glsentryshort{mavf}).}
+\end{figure}
+
+\subsection{Geração automática de cenários críticos com a base da \glsentryshort{prf} (\glsentryshort{anpet}~2026)}
+
+Como primeira aplicação empírica da camada de Cenários do \gls{mavf}, foi desenvolvido um fluxo automatizado em Python para extração e priorização de cenários críticos a partir da base de dados abertos da \gls{prf} \cite{PRF2026}, contemplando registros de janeiro de 2017 a abril de 2026. Os 656.145 registros brutos foram submetidos a uma etapa de limpeza não destrutiva para remoção de 12.038 inconsistências (1,83\% da base), sendo 5.427 casos de inversão cronológica causal e 6.611 colisões entre veículos registradas com apenas um veículo envolvido. Esse tratamento resultou em 644.107 acidentes válidos. Cabe esclarecer que o termo ``acidentes'' é mantido nesta seção por fidelidade à nomenclatura oficial adotada na base da \gls{prf}, embora se reconheça a atualização terminológica para ``sinistros de trânsito'' estabelecida pela Resolução \gls{contran} nº~780/2019.
+
+Inicialmente, avaliaram-se técnicas de agrupamento não supervisionado (\textit{MiniBatchKMeans} e \textit{HDBSCAN}) sobre uma projeção em 40 dimensões de atributos textuais binarizados. O índice de \textit{Silhouette} obtido (aproximadamente 0,11) indicou ausência de agrupamentos naturais, justificando a adoção de uma taxonomia estruturada de três níveis alinhada à norma ISO~21448:2022 \cite{ISO21448}:
+\begin{itemize}
+    \item \textit{Nível~1 -- Classe de evento} (correspondente à condição de gatilho, ou \textit{triggering condition}, da Cláusula~7 da norma): 14 classes sob lógica \textit{multi-label} (capotamento/tombamento, saída de pista, colisões traseira, lateral, transversal e frontal, queda de ocupante, atropelamento de pedestre, atropelamento de animal, incêndio, derramamento de carga, engavetamento, colisão com objeto e outros eventos);
+    \item \textit{Nível~2 -- \glsentryshort{odd}} (parágrafo~3.21 e Tabela~B.3 do Anexo~B): combinação entre geometria da via (7 classes), iluminação (4 classes) e condições climáticas (5 classes), perfazendo até 140 configurações de \gls{odd}; e
+    \item \textit{Nível~3 -- Perfil modal} (atores de cena, parágrafo~3.27): \gls{vl} (1 \gls{vl}, 2 \glspl{vl} e multiveículo), veículo pesado, motocicleta, ciclista, pedestre e suas combinações.
+\end{itemize}
+
+O produto dessas dimensões define um espaço teórico mínimo de 52.920 combinações, denominadas células. Para assegurar confiabilidade estatística em células com poucos registros, adotou-se o limite inferior do \gls{ic} de \citeonline{Wilson1927} ($\gls{sym-z} = 1{,}96$, nível de confiança de 95\%) sobre a proporção observada de acidentes fatais $\gls{sym-phat} = \gls{sym-nfatais}/\gls{sym-n}$:
+\begin{equation}
+    \gls{sym-pwilson} = \frac{\gls{sym-phat} + \dfrac{\gls{sym-z}^2}{2\gls{sym-n}} - \gls{sym-z}\sqrt{\dfrac{\gls{sym-phat}(1-\gls{sym-phat})}{\gls{sym-n}} + \dfrac{\gls{sym-z}^2}{4\gls{sym-n}^2}}}{1 + \dfrac{\gls{sym-z}^2}{\gls{sym-n}}}.
+    \label{eq:wilson}
+\end{equation}
+
+A partir dessa estimativa conservadora, foram formulados dois indicadores complementares para priorização dos cenários:
+\begin{equation}
+    \mathrm{\glsentryshort{feaf}} = \gls{sym-n} \cdot \gls{sym-pwilson}, \qquad
+    \mathrm{\glsentryshort{icl}} = \frac{\gls{sym-pwilson}}{\ln(1 + \gls{sym-n})}.
+    \label{eq:feaf_icl}
+\end{equation}
+A \gls{feaf} combina volume e severidade, em consonância com a lógica de exposição multiplicada pela severidade adotada por \citeonline{Feng2021}. O \gls{icl}, por sua vez, aplica uma penalização logarítmica suave ao volume, de modo a destacar cenários raros, porém com evidência confiável de letalidade. As células foram categorizadas em quatro faixas de criticidade segundo \gls{sym-pwilson}: crítico ($\ge 30\%$), alto ($\ge 15\%$), médio ($\ge 5\%$) e baixo ($< 5\%$).
+
+Para demonstrar o fluxo completo de geração, foram selecionadas 100 células (as 50 de maior pontuação em \gls{feaf} e as 50 em \gls{icl}) e traduzidas para os três níveis de abstração do \textit{framework} PEGASUS (funcional, lógico e concreto), nos padrões abertos \gls{asam} OpenSCENARIO~1.0 (\gls{xml}) e 2.0 (\gls{dsl}) \cite{ASAM2020}. Cada célula originou cenários sob três perspectivas para o veículo avaliado (\textit{ego}): causador, vítima e espectador. Como a base da \gls{prf} não registra dados cinemáticos, os intervalos paramétricos de cada manobra foram estabelecidos com base em critérios de engenharia compatíveis com os limites legais brasileiros e com faixas típicas de bibliotecas internacionais, sendo amostrados por meio de \textit{Latin Hypercube Sampling}.
+
+\subsection{Harmonização multinacional e transferência de catálogos (reanálise v3.2)}
+
+Em continuidade ao estudo nacional, avançou-se para uma análise multinacional voltada à submissão em periódico IEEE, abrangendo cinco bases policiais de quatro países: \gls{prf} (rodovias federais, Brasil), InfoSiga (Estado de São Paulo, Brasil), \gls{nhtsa} \gls{crss} (Estados Unidos, amostra probabilística estratificada), STATS19 (Grã-Bretanha, Reino Unido) e Federal Unfallatlas (Alemanha). Uma primeira versão do manuscrito (\textit{v1.2.1-alpha}) consolidou 5,02 milhões de acidentes em janelas temporais heterogêneas (2016 a 2026), ativando 17.151 células após filtragem axiomática de plausibilidade \gls{sym-phi}. Essa formulação introduziu a nomenclatura internacional dos indicadores -- \gls{effc} e \gls{lti}, ponderados pelo fator de severidade normalizado \gls{sym-kappa} (\gls{epdo}) \cite{AASHTO2010} -- e o índice contínuo \gls{cci}, definido por $\gls{sym-cci} = \log_{10}(1 + \gls{sym-nc})\cdot \gls{sym-ell}$, além da comparação com cinco paradigmas reimplementados da literatura (\textit{Clustering}, \textit{Causal Graph}, \textit{Crash NLP}, \textit{SimADFuzz} e \gls{ais}) e da execução em malha aberta no simulador \textit{esmini}.
+
+Durante a auditoria dos dados para revisão do artigo em dezembro de 2026, entretanto, identificou-se uma inconsistência relevante na classificação do ambiente viário do InfoSiga, na qual 17.701 registros rurais em pista simples (2.481 fatais) estavam rotulados como rodovia (\textit{Highway}), além da influência de janelas temporais e critérios de registro distintos entre as bases (inclusão de danos materiais na \gls{prf} e na \gls{crss}, contra apenas registros com vítimas nas bases europeias). Diante disso, atualmente realiza-se uma reanálise metodológica integral (versão v3.2) com as seguintes alterações principais:
+
+\begin{itemize}
+    \item \textit{Janela temporal comum e escopo comparável}: todas as bases passaram a ser analisadas exclusivamente no período de 2021 a 2024 (com construção do catálogo em 2021--2022 e avaliação fora da amostra em 2023--2024), restringindo-se a registros com vítimas, o que totalizou 2.233.812 ocorrências (1.792.943 completas na chave do catálogo consolidado C5);
+    \item \textit{Taxonomia hierárquica em árvore}: cada domínio passou a ser estruturado como uma árvore, lida até o nível mais profundo efetivamente observado por cada base, sem imputar atributos inexistentes (Figura~\ref{fig:taxonomia_v32}). No domínio \gls{sym-d2}, o ambiente viário deixou de ser uma classe única e foi desdobrado em quatro atributos independentes: uso do solo (obtido do conjunto \gls{ghsl}), tipo de pista e presença de junção (obtidos do \gls{osm}) e iluminação (estimada pela elevação solar). No domínio \gls{sym-d3}, a motocicleta foi separada no nível raiz (\textit{com motocicleta} $\succ$ \textit{com pedestre ou ciclista} $\succ$ \textit{sem vulnerável}), evitando ocultar diferenças estruturais entre países;
+    \item \textit{Partição comum e ponderação \glsentryshort{ipw}}: cada comparação passou a adotar a partição mais fina comum a todas as bases comparadas. Registros incompletos deixaram de ser imputados e passaram a ser tratados por \gls{ipw}, com peso máximo limitado a 5 (no InfoSiga, 32,4\% da massa é redistribuída na partição do par);
+    \item \textit{Validação externa em segundo país emergente}: foi incluída a base mexicana \gls{atus}-geo (\gls{inegi}), composta por um painel fixo de 162 municípios no período de 2021 a 2024, considerando apenas ocorrências com vítimas. Por não distinguir subtipos de colisão (frontal, lateral e traseira), essa base foi mantida como validação externa em pares e trios, fora do catálogo consolidado C5 e da exportação OpenSCENARIO; e
+    \item \textit{Catálogo consolidado C5 e avaliação de incerteza}: construído com massa igual por país (e pesos amostrais na \gls{crss}), sem o atributo de uso do solo (não registrado pela \gls{crss}), resultando em 324 combinações teóricas, 312 plausíveis e 269 ativas. A incerteza passou a ser estimada via \textit{bootstrap} bayesiano por ocorrência (1.000 réplicas), acompanhada de piso de ruído temporal (comparação entre os biênios 2021--2022 e 2023--2024 da mesma base) e do recorte relativo Top-\gls{sym-k10} (10\% das células ativas da partição), além do Top-50 (\gls{sym-k50}).
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Taxonomia hierárquica em três domínios adotada na reanálise multinacional (v3.2).}
+    \label{fig:taxonomia_v32}
+    \includegraphics[width=\textwidth]{taxonomia_v32.pdf}
+    \legend{Fonte: Elaborado pelo autor (reanálise v3.2, dezembro de 2026).}
+\end{figure}
+
+Toda a cadeia de processamento foi implementada em Python~3 sobre banco de dados PostgreSQL~16/PostGIS em contêineres Docker, sendo reexecutada integralmente duas vezes com resultados idênticos para assegurar reprodutibilidade.
+
+% -------------------------------------------------------------------------
+\section{Resultados parciais}
+
+\subsection{Resultados da geração de cenários na base da \glsentryshort{prf} (\glsentryshort{anpet}~2026)}
+
+A classificação dos 644.107 acidentes válidos da \gls{prf} ativou 10.212 células empíricas (entre as pelo menos 52.920 combinações teóricas), confirmando forte efeito de cauda longa (Figura~\ref{fig:anpet_cauda_longa} e Tabela~\ref{tab:anpet_resumo}). Do total de células ativas, 5.169 (50,6\%) não registraram óbitos, resultando em $\gls{sym-pwilson} = 0$ e valores nulos para \gls{feaf} e \gls{icl}.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Distribuição de acidentes entre as 10.212 células ativas da \glsentryshort{prf} (escala logarítmica no eixo horizontal).}
+    \label{fig:anpet_cauda_longa}
+    \includegraphics[width=0.78\textwidth]{anpet_cauda_longa.png}
+    \legend{Fonte: Elaborado pelo autor \cite{Cavalcante2026ANPET}.}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resumo estatístico das células ativas na base da \glsentryshort{prf} (2017--2026).}
+    \label{tab:anpet_resumo}
+    \small
+    \begin{tabular}{@{}l r@{}}
+        \toprule
+        \textbf{Estatística} & \textbf{Valor} \\
+        \midrule
+        Média (acidentes por célula) & 94,7 \\
+        Desvio padrão & 644,6 \\
+        Mediana & 4 \\
+        Células com $\le 10$ acidentes & 67,8\% \\
+        Células com $\le 30$ acidentes & 80,7\% \\
+        Células com evidência de óbito ($\gls{sym-n} = 5.043$) & 49,4\% \\
+        Células sem evidência de óbito ($\gls{sym-n} = 5.169$) & 50,6\% \\
+        \bottomrule
+    \end{tabular}
+    \legend{Fonte: Adaptado de \citeonline{Cavalcante2026ANPET}.}
+\end{table}
+
+O limite inferior de Wilson regularizou adequadamente células de baixo volume (reduzindo a taxa bruta média de 18,6\% para 3,8\% quando $\gls{sym-n} = 1$, e convergindo em células com mais de 1.000 acidentes). Os conjuntos Top~50 obtidos por \gls{feaf} e \gls{icl} mostraram-se disjuntos ($\mathrm{Top}\,50_{\mathrm{\glsentryshort{feaf}}} \cap \mathrm{Top}\,50_{\mathrm{\glsentryshort{icl}}} = \emptyset$): enquanto a \gls{feaf} prioriza volume e severidade combinados, o \gls{icl} isola cenários raros e letais (incluindo eventos como incêndio). A partir das 100 células selecionadas, foram gerados 2.100 cenários \gls{asam} OpenSCENARIO (300 funcionais, 300 lógicos e 1.500 concretos), com 100\% de conformidade sintática verificada pela ferramenta \texttt{scenario\_quality\_checker} \cite{RWTHChecker} nos 1.800 cenários lógicos e concretos. Dois cenários (SC005 e SC008) já foram executados de forma preliminar em \gls{ros}~2 Jazzy e Gazebo Harmonic (\texttt{simulador-vac}), com coleta de telemetria e métricas como \gls{ttc}.
+
+\subsection{Resultados preliminares da reanálise multinacional e transferência (em revisão)}
+
+Os resultados detalhados (tabelas e gráficos) da reanálise multinacional v3.2 encontram-se em revisão. De maneira resumida, na janela comum de 2021 a 2024 (2.233.812 ocorrências com vítimas), a correção da classificação de ambiente viário do InfoSiga e a adoção da taxonomia hierárquica em árvore elevaram a transferência fora da amostra do Top~50 \gls{effc} em relação à versão preliminar (\textit{v1.2.1-alpha}). Ainda assim, manteve-se a diferença entre países desenvolvidos e emergentes: enquanto as bases desenvolvidas (STATS19, Unfallatlas e \gls{crss}) apresentam transferência elevada entre si, observa-se perda consistente na direção de países desenvolvidos para emergentes (\gls{prf} e especialmente InfoSiga), padrão reproduzido na validação externa com a base mexicana \gls{atus}-geo.
+
+A análise de divergência (\gls{jsd}) indica que a presença de motocicletas em \gls{sym-d3} responde pela principal distância entre o InfoSiga e os países desenvolvidos, enquanto a condição de junção destaca a separação entre a \gls{prf} e as bases europeias. No catálogo de granularidade grossa consolidado C5 (312 células plausíveis, 269 ativas), \gls{effc}, \gls{ais} e a contagem simples de ocorrências fatais obtiveram desempenho semelhante, ao passo que o \gls{lti} perdeu caráter de cauda longa em função da baixa esparsidade da grade agregada. Avaliado na grade nativa fina de cada base, o \gls{lti} voltou a selecionar células raras ($\gls{sym-nc} \le 30$) e letais, porém com instabilidade amostral e baixa comparabilidade entre bases, sugerindo restringi-lo à descoberta de cenários raros intra-base e manter o \gls{effc} para a avaliação de transferência. Por fim, os 1.128 cenários concretos OpenSCENARIO exportados do C5 foram aprovados na verificação sintática e executados em malha aberta no \textit{esmini}, expondo o veículo \textit{ego} passivo em cerca de três quartos dos casos avaliáveis.
+
+% =========================================================================
+% 3. PRODUÇÃO CIENTÍFICA E ATIVIDADES COMPLEMENTARES
+% =========================================================================
+\chapter{Produção científica e atividades complementares}
+
+\begin{itemize}
+    \item \textbf{Artigos publicados e apresentados em congresso:}
+    \begin{itemize}
+        \item Cavalcante, D. B.; Yoshioka, L. R.; Marte, C. L. \textit{Geração automática de cenários críticos para teste de veículos autônomos e conectados: uma análise a partir da base de acidentes da \glsentryshort{prf}}. Apresentado no 40º Congresso Nacional de Pesquisa e Ensino em Transportes (\gls{anpet}~2026), realizado em Armação dos Búzios/RJ entre 26 e 30 de outubro de 2026 \cite{Cavalcante2026ANPET}. Trabalho publicado e apresentado oralmente pelo discente, com certificados de apresentação e de participação emitidos. Os códigos e dados processados encontram-se disponíveis em repositório aberto (\url{https://github.com/douglasbcavalcante/anpet_cenario_criticos}).
+    \end{itemize}
+
+    \item \textbf{Artigos em revisão ou em redação:}
+    \begin{itemize}
+        \item Cavalcante, D. B.; Yoshioka, L. R. \textit{How Well Do Crash-Derived Test Catalogs Transfer Across Road Networks? A Five-Registry Study for Automated Vehicle Testing} (título revisado a partir da versão preliminar \textit{Do Crash-Based Test Scenarios Transfer Across Countries?}). Destinado a periódico IEEE (alvo: \textit{IEEE Transactions on Intelligent Transportation Systems}, com meta de 12 páginas sem referências e biografias). A reanálise metodológica integral (v3.2) foi concluída e encaminhada para apreciação do orientador em 29 de dezembro de 2026, encontrando-se em fase de revisão textual.
+        \item Cavalcante, D. B.; Yoshioka, L. R. \textit{MAVF-CAV: Monitored and Audited Validation Framework for Connected and Autonomous Vehicles}. Destinado a periódico da área de sistemas inteligentes de transportes. A redação encontra-se temporariamente em pausa para priorização dos artigos empíricos de geração e transferência de cenários, dispondo já da arquitetura completa em seis camadas, do processo hierárquico \gls{xil}, do diagrama do \gls{sgs}, das figuras vetoriais e da análise comparativa de 12 \textit{frameworks} (restando concluir a introdução, a fundamentação da Seção~II, o estudo de caso da Seção~V e as conclusões).
+    \end{itemize}
+
+    \item \textbf{Outras atividades e infraestrutura:}
+    \begin{itemize}
+        \item conclusão integral dos créditos exigidos pelo programa (64 de 40 créditos registrados no sistema Janus);
+        \item participação presencial no 40º Congresso Nacional de Pesquisa e Ensino em Transportes (\gls{anpet}~2026), em Armação dos Búzios/RJ;
+        \item condução da \gls{rsl} na plataforma Parsif.al, com catalogação de 74 artigos de metodologias e \textit{frameworks} de \gls{vv} no gerenciador Zotero;
+        \item desenvolvimento de rotinas reprodutíveis em Python~3, PostgreSQL~16/PostGIS, Docker, \gls{asam} OpenSCENARIO e \textit{esmini}, bem como realização de testes preliminares em simulador de alta fidelidade (\texttt{simulador-vac}, com \gls{ros}~2 Jazzy e Gazebo Harmonic); e
+        \item articulação de infraestrutura junto ao \gls{lits}/\gls{sitec} do \gls{ipt}, incluindo recursos de simulação e a previsão de disponibilidade de veículo autônomo de Nível \glsentryshort{sae}~4 por meio de projeto estruturante da \gls{finep}.
+    \end{itemize}
+\end{itemize}
+
+% =========================================================================
+% 4. CRONOGRAMA PARA O PRÓXIMO PERÍODO
+% =========================================================================
+\chapter{Cronograma para o próximo período}
+
+A Tabela~\ref{tab:cronograma} apresenta o planejamento mensal de atividades para o ano de 2027 (janeiro a dezembro de 2027). O cronograma está organizado em torno da conclusão e submissão do artigo revisado sobre transferência multinacional de cenários (v3.2), da preparação e realização do Exame de Qualificação (previsto para maio de 2027, com limite regimental em 24 de setembro de 2027) e, na sequência, do estudo do veículo autônomo de Nível~\glsentryshort{sae}~4 do \gls{lits} e preparo dos ensaios experimentais.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Planejamento de atividades para o ano de 2027 (01/2027 a 12/2027).}
+    \label{tab:cronograma}
+    \scriptsize
+    \setlength{\tabcolsep}{5.5pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}p{6.6cm} c c c c c c c c c c c c@{}}
+        \toprule
+        \textbf{Atividade} & \textbf{Jan} & \textbf{Fev} & \textbf{Mar} & \textbf{Abr} & \textbf{Mai} & \textbf{Jun} & \textbf{Jul} & \textbf{Ago} & \textbf{Set} & \textbf{Out} & \textbf{Nov} & \textbf{Dez} \\
+        \midrule
+        Fechamento de decisões e redação final do artigo IEEE (v3.2) & $\times$ & $\times$ & & & & & & & & & & \\
+        Sincronização de interseções e testes em malha fechada (Gazebo/CARLA) & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\
+        Consolidação do \glsentryshort{mavf} (estudo de caso e retomada do artigo) & & $\times$ & $\times$ & $\times$ & & $\times$ & $\times$ & $\times$ & & & & \\
+        Avaliação complementar de normas (ISO/SAE~21434, \glsentryshort{sae} e BSI) & & $\times$ & $\times$ & & & & & & & & & \\
+        Redação do texto de Qualificação & & & $\times$ & $\times$ & & & & & & & & \\
+        Exame de Qualificação (previsto para maio de 2027) & & & & & $\blacklozenge$ & & & & & & & \\
+        Estudo do veículo autônomo de Nível~\glsentryshort{sae}~4 do \glsentryshort{lits} & & & & & & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & \\
+        Ajustes pós-qualificação e preparo de ensaios com veículo real & & & & & & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \bottomrule
+    \end{tabular}}
+    \legend{Fonte: Elaborado pelo autor ($\times$: atividade prevista; $\blacklozenge$: marco acadêmico).}
+\end{table}
+
+% Listas de abreviaturas/siglas e de símbolos posicionadas após o cronograma
+\clearpage
+\pdfbookmark[0]{Lista de abreviaturas e siglas}{acronyms}
+\printglossary[type=\acronymtype,style=long,title={Lista de abreviaturas e siglas}]
+\clearpage
+
+\pdfbookmark[0]{Lista de símbolos}{symbols}
+\printglossary[type=symbols,style=long,title={Lista de símbolos}]
+
+% -------------------------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% -------------------------------------------------------------------------
+\postextual
+
+\bibliography{referencias}
+
+\end{document}
